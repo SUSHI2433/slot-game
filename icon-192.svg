@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="40" fill="#1a1a2e"/>
+  <rect x="20" y="50" width="152" height="92" rx="10" fill="#ffd700"/>
+  <rect x="30" y="60" width="40" height="72" rx="5" fill="white"/>
+  <rect x="76" y="60" width="40" height="72" rx="5" fill="white"/>
+  <rect x="122" y="60" width="40" height="72" rx="5" fill="white"/>
+  <text x="50" y="108" font-size="40" text-anchor="middle">7</text>
+  <text x="96" y="108" font-size="40" text-anchor="middle">7</text>
+  <text x="142" y="108" font-size="40" text-anchor="middle">7</text>
+  <text x="96" y="175" font-size="24" text-anchor="middle" fill="#ffd700">SLOT</text>
+</svg>

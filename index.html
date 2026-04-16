@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffd700">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="スロット">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.svg">
+  <title>🎰 スロットゲーム</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+    .container {
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 48px;
+      margin-bottom: 20px;
+      text-shadow: 0 0 20px #ffd700;
+    }
+    .coin-display {
+      font-size: 24px;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, #ffd700, #ffaa00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .slot-machine {
+      background: linear-gradient(145deg, #2d2d44, #1a1a2e);
+      border: 8px solid #ffd700;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 0 50px rgba(255, 215, 0, 0.3);
+    }
+    .reels {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    .reel {
+      width: 100px;
+      height: 120px;
+      background: white;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 70px;
+      border: 4px solid #333;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+      transition: transform 0.1s;
+    }
+    .reel.spinning {
+      animation: spin 0.1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: translateY(-5px); }
+      50% { transform: translateY(5px); }
+      100% { transform: translateY(-5px); }
+    }
+    .spin-btn {
+      background: linear-gradient(145deg, #ff4757, #ff6b81);
+      color: white;
+      border: none;
+      padding: 20px 60px;
+      font-size: 28px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #c0392b, 0 15px 20px rgba(0,0,0,0.3);
+      transition: all 0.1s;
+    }
+    .spin-btn:hover {
+      background: linear-gradient(145deg, #ff6b81, #ff4757);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 #c0392b, 0 18px 25px rgba(0,0,0,0.3);
+    }
+    .spin-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #c0392b, 0 8px 15px rgba(0,0,0,0.3);
+    }
+    .spin-btn:disabled {
+      background: #666;
+      box-shadow: 0 4px 0 #444;
+      cursor: not-allowed;
+      transform: translateY(4px);
+    }
+    .message {
+      margin-top: 20px;
+      font-size: 28px;
+      min-height: 40px;
+      font-weight: bold;
+    }
+    .win {
+      color: #ffd700;
+      animation: flash 0.5s ease-in-out infinite;
+    }
+    .lose {
+      color: #ff6b6b;
+    }
+    @keyframes flash {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .bet-controls {
+      margin-bottom: 20px;
+    }
+    .bet-btn {
+      background: #4a69bd;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 18px;
+      margin: 0 5px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .bet-btn:hover {
+      background: #6a89cc;
+    }
+    .bet-amount {
+      font-size: 20px;
+      margin: 10px 0;
+    }
+    .jackpot {
+      animation: jackpot 0.3s ease-in-out infinite;
+    }
+    @keyframes jackpot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎰 スロット 🎰</h1>
+    <div class="coin-display">💰 コイン: <span id="coins">100</span></div>
+    
+    <div class="slot-machine">
+      <div class="reels">
+        <div class="reel" id="reel1">🍒</div>
+        <div class="reel" id="reel2">🍋</div>
+        <div class="reel" id="reel3">🍇</div>
+      </div>
+      
+      <div class="bet-controls">
+        <button class="bet-btn" onclick="changeBet(-10)">-10</button>
+        <button class="bet-btn" onclick="changeBet(-1)">-1</button>
+        <span class="bet-amount">BET: <span id="bet">10</span></span>
+        <button class="bet-btn" onclick="changeBet(1)">+1</button>
+        <button class="bet-btn" onclick="changeBet(10)">+10</button>
+      </div>
+      
+      <button class="spin-btn" id="spinBtn" onclick="spin()">🎲 SPIN!</button>
+      
+      <div class="message" id="message"></div>
+    </div>
+    
+    <div style="margin-top: 30px; font-size: 14px; color: #888;">
+      <p>🍒🍒🍒 = BET × 10</p>
+      <p>7️⃣7️⃣7️⃣ = BET × 50 (JACKPOT!)</p>
+      <p>同じ絵柄3つ = BET × 5</p>
+      <p>同じ絵柄2つ = BET × 2</p>
+    </div>
+  </div>
+
+  <script>
+    const symbols = ['🍒', '🍋', '🍇', '🍊', '⭐', '💎', '7️⃣'];
+    let coins = 100;
+    let bet = 10;
+    let spinning = false;
+
+    function changeBet(amount) {
+      const newBet = bet + amount;
+      if (newBet >= 1 && newBet <= coins) {
+        bet = newBet;
+        document.getElementById('bet').textContent = bet;
+      }
+    }
+
+    function getRandomSymbol() {
+      // 7は出にくくする
+      const weights = [20, 20, 20, 20, 15, 4, 1];
+      const total = weights.reduce((a, b) => a + b, 0);
+      let random = Math.random() * total;
+      
+      for (let i = 0; i < symbols.length; i++) {
+        random -= weights[i];
+        if (random <= 0) return symbols[i];
+      }
+      return symbols[0];
+    }
+
+    function spin() {
+      if (spinning || coins < bet) {
+        if (coins < bet) {
+          document.getElementById('message').textContent = '💸 コインが足りません！';
+          document.getElementById('message').className = 'message lose';
+        }
+        return;
+      }
+
+      spinning = true;
+      coins -= bet;
+      updateCoins();
+      
+      const spinBtn = document.getElementById('spinBtn');
+      spinBtn.disabled = true;
+      
+      const reels = [
+        document.getElementById('reel1'),
+        document.getElementById('reel2'),
+        document.getElementById('reel3')
+      ];
+      
+      const message = document.getElementById('message');
+      message.textContent = '';
+      message.className = 'message';
+
+      // スピン開始
+      reels.forEach(reel => reel.classList.add('spinning'));
+
+      // 各リールを順番に止める
+      const results = [];
+      const stopTimes = [1000, 1500, 2000];
+
+      reels.forEach((reel, index) => {
+        // スピン中のアニメーション
+        const spinInterval = setInterval(() => {
+          reel.textContent = getRandomSymbol();
+        }, 50);
+
+        setTimeout(() => {
+          clearInterval(spinInterval);
+          reel.classList.remove('spinning');
+          const result = getRandomSymbol();
+          results[index] = result;
+          reel.textContent = result;
+
+          // 最後のリールが止まったら結果判定
+          if (index === 2) {
+            checkResult(results);
+            spinning = false;
+            spinBtn.disabled = false;
+          }
+        }, stopTimes[index]);
+      });
+    }
+
+    function checkResult(results) {
+      const message = document.getElementById('message');
+      const [r1, r2, r3] = results;
+      let winAmount = 0;
+      let winMessage = '';
+
+      if (r1 === r2 && r2 === r3) {
+        // 3つ揃い
+        if (r1 === '7️⃣') {
+          winAmount = bet * 50;
+          winMessage = '🎉 JACKPOT!! 🎉';
+          document.querySelector('.slot-machine').classList.add('jackpot');
+          setTimeout(() => {
+            document.querySelector('.slot-machine').classList.remove('jackpot');
+          }, 3000);
+        } else if (r1 === '🍒') {
+          winAmount = bet * 10;
+          winMessage = '🍒 チェリー大当たり! 🍒';
+        } else {
+          winAmount = bet * 5;
+          winMessage = '✨ 大当たり! ✨';
+        }
+      } else if (r1 === r2 || r2 === r3 || r1 === r3) {
+        // 2つ揃い
+        winAmount = bet * 2;
+        winMessage = '👍 2つ揃い!';
+      }
+
+      if (winAmount > 0) {
+        coins += winAmount;
+        updateCoins();
+        message.textContent = `${winMessage} +${winAmount}コイン!`;
+        message.className = 'message win';
+      } else {
+        message.textContent = '😢 ハズレ...';
+        message.className = 'message lose';
+      }
+
+      // ゲームオーバーチェック
+      if (coins <= 0) {
+        setTimeout(() => {
+          message.textContent = '💀 GAME OVER 💀';
+          if (confirm('ゲームオーバー！もう一度遊びますか？')) {
+            coins = 100;
+            bet = 10;
+            updateCoins();
+            document.getElementById('bet').textContent = bet;
+            message.textContent = '';
+          }
+        }, 500);
+      }
+    }
+
+    function updateCoins() {
+      document.getElementById('coins').textContent = coins;
+      // ベットがコインより多い場合は調整
+      if (bet > coins && coins > 0) {
+        bet = coins;
+        document.getElementById('bet').textContent = bet;
+      }
+    }
+  </script>
+  <script>
+    // Service Worker登録
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then((reg) => console.log('SW registered:', reg.scope))
+          .catch((err) => console.log('SW registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
